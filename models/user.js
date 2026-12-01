@@ -6,10 +6,15 @@ const userSchema=mongoose.Schema({
     age:Number,
     email:String,
     password:String,
-    posts:[{type:mongoose.Schema.Types.ObjectId,ref:"post"}]
-})
-module.exports=mongoose.model('user',userSchema); //Creates a Mongoose model named user using your schema
-//then we will import this module in other javascript file
+    posts:[
+        {
+            type:mongoose.Schema.Types.ObjectId,
+            ref:"post"
+        }
+    ]
+});
+module.exports=mongoose.model('user',userSchema); //Creates a Mongoose model named user using your schema then we will import this module in other javascript file
+//It creates a Mongoose model named user. By default, Mongoose maps this model to a MongoDB collection named users
 
 //This model allows you to perform database operations such as:
 // - Creating users

@@ -26,6 +26,42 @@ app.get('/profile',isLoggedIn,async(req,res)=>{
     res.render("profile",{user});
 });
 
+app.get('/like/:id',isLoggedIn,async(req,res)=>{
+    let post=await postModel.findOne({_id:req.params.id}).populate("user");
+    //this is because the posts weren't shown their ids were shown, so this is used to show the actual post from the ids
+    if(post.likes.indexOf(req.user.userid)===-1){ //if user has not liked the post, then user can like the post
+        post.likes.push(req.user.userid); //post ke likes array me we put user_id
+    }
+    else{ //else user can dislike the post
+        post.likes.splice(post.likes.indexOf(req.user.userid),1); //splice means remove (1 means remove one person)
+    }
+    
+    await post.save();
+    res.redirect("/profile");
+});
+
+app.get('/edit/:id',isLoggedIn,async(req,res)=>{
+    let post=await postModel.findOne({_id:req.params.id}).populate("user");
+    res.render("edit",{post});
+});
+
+app.post('/update/:id',isLoggedIn,async(req,res)=>{
+    let post=await postModel.findOneAndUpdate({_id:req.params.id},{content:req.body.content});
+    res.redirect("/profile");
+});
+
+app.post('/delete/:id', isLoggedIn, async (req, res) => {
+    let post = await postModel.findOneAndDelete({
+        _id: req.params.id,
+        user: req.user.userid
+    });
+    await userModel.updateOne(
+        { _id: req.user.userid },
+        { $pull: { posts: post._id } }
+    );
+    res.redirect("/profile");
+});
+
 app.post('/post',isLoggedIn,async(req,res)=>{
     let user=await userModel.findOne({email:req.user.email})
     let {content}=req.body;
