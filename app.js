@@ -5,16 +5,42 @@ const postModel=require("./models/post");
 const cookieParser = require('cookie-parser');
 const bcrypt=require('bcrypt');
 const jwt=require("jsonwebtoken");
+const crypto = require('crypto')
+const path=require("path");
+const multerconfig=require("./config/multerconfig");
 
 
 app.set("view engine","ejs");
 app.use(express.json());
 app.use(express.urlencoded({extended:true}));
 app.use(cookieParser());
+app.use(express.static(path.join(__dirname,"public")));
+
+// const storage = multer.diskStorage({
+//   destination: function (req, file, cb) {
+//     cb(null, path.join(__dirname, '/public/images/uploads'))
+//   },
+//   filename: function (req, file, cb) {
+//     crypto.randomBytes(16, function (err, bytes) {
+//         if (err) return cb(err)
+//         const fn=bytes.toString("hex") + path.extname(file.originalname)
+//         cb(null, fn);
+//     })
+//   }
+// })
+// const upload = multer({ storage: storage })
 
 app.get('/',function(req,res){
     res.render("index");
 });
+
+// app.get("/test",(req,res)=>{
+//     res.render("test");
+// });
+
+// app.post("/upload",upload.single("image"),(req,res)=>{
+//     console.log(req.file);
+// });
 
 app.get('/login',function(req,res){
     res.render("login");
@@ -74,7 +100,6 @@ app.post('/post',isLoggedIn,async(req,res)=>{
     res.redirect("/profile")
 });
 
-
 app.post('/register',async(req,res)=>{
     let {email,password,username,name,age}=req.body; 
 
@@ -121,18 +146,28 @@ app.get('/logout',function(req,res){
     res.redirect("/login");
 });
 
-//middleware
-//we can create protected route using this middleware 
+// //middleware
+// //we can create protected route using this middleware 
+// function isLoggedIn(req,res,next){
+//     if(req.cookies.token==="") res.redirect("/login"); //if the value thats coming from browser to token is blank
+//     else{
+//         let data= jwt.verify(req.cookies.token,"shhhh"); //the email and user id we set above in line 24 will be available in data 
+//         req.user=data;   //request ke andar ek property banao user and put data there 
+//         //see its user in line 24, after goinging to profile, the user goes tpo the middleware IsLoggesIn, and then to req, where it gets the data stored
+//         next();
+//     }
+// }
+// //the use of this middle ware is that if we log in and then see profile, it will show us the user and password etc, but once we log put and then go to profile, it will ask us to login first
+
 function isLoggedIn(req,res,next){
-    if(req.cookies.token==="") res.redirect("/login"); //if the value thats coming from browser to token is blank
-    else{
-        let data= jwt.verify(req.cookies.token,"shhhh"); //the email and user id we set above in line 24 will be available in data 
-        req.user=data;   //request ke andar ek property banao user and put data there 
-        //see its user in line 24, after goinging to profile, the user goes tpo the middleware IsLoggesIn, and then to req, where it gets the data stored
-        next();
+    if(!req.cookies.token){
+        return res.redirect("/login");
     }
+    let data = jwt.verify(req.cookies.token,"shhhh");
+    req.user = data;
+    next();
 }
-//the use of this middle ware is that if we log in and then see profile, it will show us the user and password etc, but once we log put and then go to profile, it will ask us to login first
+
 
 app.listen(3000);
 
